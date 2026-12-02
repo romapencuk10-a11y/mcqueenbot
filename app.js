@@ -372,8 +372,16 @@ chat.prepend(sessionNotice);
 const restart = make("button", "Начать новую сессию");
 restart.type = "button";
 restart.className = "primary";
-restart.hidden = true;
-sessionNotice.append(restart);
+const continueChat = make("button", "Да, актуален");
+continueChat.type = "button";
+continueChat.className = "primary";
+const sessionActions = make("p");
+sessionActions.className = "actions";
+sessionActions.style.marginTop = "0";
+sessionActions.append(continueChat, restart);
+sessionActions.hidden = true;
+sessionActions.style.display = "none";
+sessionNotice.append(sessionActions);
 let deadline;
 let sessionClock;
 
@@ -382,8 +390,10 @@ function updateSession() {
   if (!remaining) {
     clearInterval(sessionClock);
     clearTimeout(timer);
-    sessionTime.textContent = "Сессия завершена. Чтобы продолжить, начни новую.";
-    restart.hidden = false;
+    if (sessionActions.hidden) say("Вам чат актуален или нет?");
+    sessionTime.textContent = "Пять минут истекли.";
+    sessionActions.hidden = false;
+    sessionActions.style.display = "";
     choices.inert = true;
     chatForm.inert = true;
     return;
@@ -396,15 +406,23 @@ function updateSession() {
 function startSession() {
   clearInterval(sessionClock);
   deadline = Date.now() + sessionDuration;
-  restart.hidden = true;
+  sessionActions.hidden = true;
+  sessionActions.style.display = "none";
   choices.inert = false;
   chatForm.inert = false;
   updateSession();
   sessionClock = setInterval(updateSession, 250);
 }
+continueChat.onclick = () => {
+  say("Да, актуален", "user");
+  startSession();
+  if (step === "components") startTimer();
+  byId("question").focus();
+};
 restart.onclick = () => {
   startSession();
   messages.replaceChildren();
+  chatForm.reset();
   step = "menu";
   say(greetings[Math.floor(Math.random() * greetings.length)]);
   showChoices(mainChoices);
