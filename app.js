@@ -435,14 +435,14 @@ continueChat.onclick = () => {
 restart.onclick = startDialog;
 
 const ageForm = byId("age-form");
-const birthDateInput = byId("chat-birth-date") || byId("chat-age");
-if (birthDateInput.type !== "date") {
-  birthDateInput.type = "date";
-  birthDateInput.closest("label").firstChild.textContent = "Дата рождения ";
+const birthDateInput = byId("chat-birth-date");
+function localDateValue(date) {
+  return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")].join("-");
 }
 const today = new Date();
 birthDateInput.min = "1900-01-01";
-birthDateInput.max = [String(today.getFullYear()).padStart(4,"0"),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+birthDateInput.max = localDateValue(today);
 const endDialog = byId("end-dialog");
 const dialogMail = byId("dialog-mail");
 const mailStatus = byId("dialog-mail-status");
@@ -477,8 +477,10 @@ ageForm.addEventListener("submit", event => {
   event.preventDefault();
   if (!ageForm.reportValidity()) return;
   const [year, month, day] = birthDateInput.value.split("-").map(Number);
-  const birthdayPassed = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
-  const allowed = today.getFullYear() - year - (birthdayPassed ? 0 : 1) >= 18;
+  const birthdayPassed = today.getMonth() + 1 > month
+    || (today.getMonth() + 1 === month && today.getDate() >= day);
+  const age = today.getFullYear() - year - (birthdayPassed ? 0 : 1);
+  const allowed = age >= 18;
   ageForm.reset();
   if (!allowed) {
     byId("age-status").textContent = "До свидания, вы слишком малы";
@@ -509,18 +511,7 @@ endDialog.onclick = () => {
   dialogMail.hidden = false;
   dialogMail.elements.namedItem("email").focus();
 };
-const dialogEmail = dialogMail.elements.namedItem("email");
-dialogEmail.addEventListener("invalid", () => { mailStatus.textContent = "Данные введены некорректно"; });
-dialogEmail.addEventListener("input", () => { dialogEmail.setCustomValidity(""); mailStatus.textContent = ""; });
 dialogMail.addEventListener("submit", event => {
-  const email = dialogEmail.value.trim();
-  if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
-    event.preventDefault();
-    dialogEmail.setCustomValidity("Данные введены некорректно");
-    dialogEmail.reportValidity();
-    return;
-  }
-  dialogEmail.value = email;
   if (!transcriptEndpoint) {
     event.preventDefault();
     mailStatus.textContent = "Отправка переписки пока не подключена.";
