@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>McQueenBot — учебный чат по базам данных</title>
+<link rel="stylesheet" href="style.css">
+<script src="content.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><span class="mark" aria-hidden="true">M</span><div><strong>McQueenBot</strong><small>Учебный чат по базам данных</small></div></div></header>
+<main>
+<nav aria-label="Разделы"><button data-page="chat" aria-current="page">Чат</button><button data-page="lab">SQLite-практикум</button><button data-page="quiz">Итоговый тест</button></nav>
+<section id="chat" aria-label="Чат с McQueenBot">
+<div class="panel-title"><h1>Чат с McQueenBot</h1><p>Задай вопрос или выбери учебную тему ниже.</p></div>
+<div id="messages" role="log" aria-label="Диалог"></div><div id="choices" aria-label="Варианты ответа"></div>
+<form id="chat-form"><label class="sr" for="question">Вопрос McQueenBot</label><input id="question" placeholder="Например, что такое ODBC?" required maxlength="500"><button class="primary">Отправить</button></form>
+</section>
+<section id="lab" hidden>
+<div class="lab-hero"><h1>Практикум SQLite</h1><p>Подключи базу, посмотри её структуру и построй диаграмму по выбранному столбцу.</p></div>
+<div class="mode-grid">
+<article><h2>Статическое подключение</h2><p>Приложение использует заранее заданный источник. Открой встроенную учебную базу, чтобы посмотреть оценки студентов и часы по предметам.</p><button id="demo">Встроенная база</button></article>
+<article><h2>Динамическое подключение</h2><p>Источник выбирается во время работы. Если файл перенесён, выбери его в новой папке. Файл читается в браузере.</p><label class="upload">Выбрать файл SQLite<input id="file" type="file" accept=".sqlite,.sqlite3,.db"></label></article>
+</div>
+<p id="db-status" role="status"></p>
+<div class="lab-workbench">
+ <div class="fields"><label>Таблица <select id="tables"></select></label><label>Поле для диаграммы <select id="columns"></select></label></div>
+ <p id="table-summary" class="table-summary"></p>
+ <div class="data-grid"><article><h2>Записи таблицы</h2><div id="rows"></div></article><article><div id="chart" aria-label="Столбчатая диаграмма"></div></article></div>
+</div>
+<div class="lab-notes">
+<details><summary>Как бот получает данные из таблицы</summary><p>Запрос ниже показывает до 100 строк выбранной таблицы. Имя таблицы берётся из базы. Числовой столбец становится значением на диаграмме.</p><pre id="sql-preview"></pre><p>Для отбора строк добавь <code>WHERE</code>, для сортировки — <code>ORDER BY</code>. Например, <code>SELECT name, score FROM students WHERE score &gt;= 80 ORDER BY score DESC</code>.</p></details>
+<details><summary>Что проверить после переноса базы</summary><ol><li>Выбери файл в новой папке и проверь сообщение о подключении.</li><li>Открой нужную таблицу и сравни названия столбцов.</li><li>Выбери числовое поле и сравни значения диаграммы со строками таблицы.</li></ol></details>
+</div>
+</section>
+<section id="quiz" hidden><h1>Итоговый тест</h1><div id="form-link"></div><form id="quiz-form"></form><p id="score" role="status" tabindex="-1"></p></section>
+</main>
+</body>
+</html>
