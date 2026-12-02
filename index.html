@@ -6,7 +6,7 @@
 <title>McQueenBot — учебный чат по базам данных</title>
 <link rel="stylesheet" href="style.css">
 <script src="content.js" defer></script>
-<script src="app.js?v=birth-date-mail" defer></script>
+<script src="app.js?v=dialog-email-live" defer></script>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">M</span><div><strong>McQueenBot</strong><small>Учебный чат по базам данных</small></div></div></header>
@@ -15,7 +15,7 @@
 <section id="chat" aria-label="Чат с McQueenBot">
 <div class="panel-title"><h1>Чат с McQueenBot</h1><p>Задай вопрос или выбери учебную тему ниже.</p></div>
 <form id="age-form" class="fields">
-<label>Дата рождения <input id="chat-birth-date" type="date" required autocomplete="bday"></label>
+<label>Сколько вам лет? <input id="chat-age" type="number" min="1" max="120" step="1" required inputmode="numeric" autocomplete="off"></label>
 <div class="actions"><button class="primary">Начать диалог</button></div>
 </form>
 <p id="age-status" role="status"></p>

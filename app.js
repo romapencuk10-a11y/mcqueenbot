@@ -435,14 +435,6 @@ continueChat.onclick = () => {
 restart.onclick = startDialog;
 
 const ageForm = byId("age-form");
-const birthDateInput = byId("chat-birth-date");
-function localDateValue(date) {
-  return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0")].join("-");
-}
-const today = new Date();
-birthDateInput.min = "1900-01-01";
-birthDateInput.max = localDateValue(today);
 const endDialog = byId("end-dialog");
 const dialogMail = byId("dialog-mail");
 const mailStatus = byId("dialog-mail-status");
@@ -476,11 +468,7 @@ setChatControls(false);
 ageForm.addEventListener("submit", event => {
   event.preventDefault();
   if (!ageForm.reportValidity()) return;
-  const [year, month, day] = birthDateInput.value.split("-").map(Number);
-  const birthdayPassed = today.getMonth() + 1 > month
-    || (today.getMonth() + 1 === month && today.getDate() >= day);
-  const age = today.getFullYear() - year - (birthdayPassed ? 0 : 1);
-  const allowed = age >= 18;
+  const allowed = byId("chat-age").valueAsNumber >= 18;
   ageForm.reset();
   if (!allowed) {
     byId("age-status").textContent = "До свидания, вы слишком малы";
