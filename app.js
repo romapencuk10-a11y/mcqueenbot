@@ -381,7 +381,7 @@ sessionActions.style.marginTop = "0";
 sessionActions.append(continueChat, restart);
 sessionActions.hidden = true;
 sessionActions.style.display = "none";
-sessionNotice.append(sessionActions);
+chatForm.before(sessionActions);
 let deadline;
 let sessionClock;
 
