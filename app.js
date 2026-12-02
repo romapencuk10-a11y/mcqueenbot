@@ -64,7 +64,7 @@ function setPage(page) {
     if (button.dataset.page === page) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
-  if (page === "chat" && step === "components" && Date.now() < deadline) startTimer();
+  if (page === "chat" && step === "components" && (deadline === undefined || Date.now() < deadline)) startTimer();
 }
 function say(text, type = "bot", image = false) {
   const bubble = make("div", text);
@@ -386,12 +386,13 @@ let deadline;
 let sessionClock;
 
 function updateSession() {
+  if (deadline === undefined) return;
   const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   if (!remaining) {
     clearInterval(sessionClock);
     clearTimeout(timer);
     if (sessionActions.hidden) say("Вам чат актуален или нет?");
-    sessionTime.textContent = "Пять минут истекли.";
+    sessionTime.textContent = "Пять минут бездействия.";
     sessionActions.hidden = false;
     sessionActions.style.display = "";
     choices.inert = true;
@@ -400,27 +401,38 @@ function updateSession() {
   }
   const minutes = Math.floor(remaining / 60);
   const seconds = String(remaining % 60).padStart(2, "0");
-  sessionTime.textContent = "До конца сессии: " + minutes + ":" + seconds;
+  sessionTime.textContent = "Чат приостановится через " + minutes + ":" + seconds + " бездействия";
 }
 
-function startSession() {
-  clearInterval(sessionClock);
+function recordActivity() {
+  if (deadline !== undefined && Date.now() >= deadline) {
+    updateSession();
+    return false;
+  }
+  if (deadline === undefined) sessionClock = setInterval(updateSession, 250);
   deadline = Date.now() + sessionDuration;
+  updateSession();
+  return true;
+}
+
+function resumeSession() {
+  clearInterval(sessionClock);
+  deadline = undefined;
   sessionActions.hidden = true;
   sessionActions.style.display = "none";
   choices.inert = false;
   chatForm.inert = false;
-  updateSession();
-  sessionClock = setInterval(updateSession, 250);
+  recordActivity();
 }
+
 continueChat.onclick = () => {
   say("Да, актуален", "user");
-  startSession();
+  resumeSession();
   if (step === "components") startTimer();
   byId("question").focus();
 };
 restart.onclick = () => {
-  startSession();
+  resumeSession();
   messages.replaceChildren();
   chatForm.reset();
   step = "menu";
@@ -428,12 +440,14 @@ restart.onclick = () => {
   showChoices(mainChoices);
   byId("question").focus();
 };
-document.addEventListener("visibilitychange", updateSession);
-chat.addEventListener("submit", event => {
-  updateSession();
-  if (Date.now() >= deadline) {
+
+function trackChatActivity(event) {
+  if (!recordActivity()) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }
-}, true);
-startSession();
+}
+choices.addEventListener("click", trackChatActivity, true);
+chatForm.addEventListener("submit", trackChatActivity, true);
+byId("question").addEventListener("input", trackChatActivity);
+document.addEventListener("visibilitychange", updateSession);
