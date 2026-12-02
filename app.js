@@ -64,7 +64,7 @@ function setPage(page) {
     if (button.dataset.page === page) button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });
-  if (page === "chat" && step === "components") startTimer();
+  if (page === "chat" && step === "components" && Date.now() < deadline) startTimer();
 }
 function say(text, type = "bot", image = false) {
   const bubble = make("div", text);
@@ -358,3 +358,64 @@ quiz.onsubmit = event => {
   byId("score").textContent = "Результат: " + score + " из " + total + " (" + Math.round(score*100/total) + "%).";
   byId("score").focus();
 };
+
+
+const sessionDuration = 5 * 60 * 1000;
+const chat = byId("chat");
+const chatForm = byId("chat-form");
+const sessionNotice = make("div");
+const sessionTime = make("p");
+sessionTime.className = "table-summary";
+sessionTime.setAttribute("role", "timer");
+sessionNotice.append(sessionTime);
+chat.prepend(sessionNotice);
+const restart = make("button", "Начать новую сессию");
+restart.type = "button";
+restart.className = "primary";
+restart.hidden = true;
+sessionNotice.append(restart);
+let deadline;
+let sessionClock;
+
+function updateSession() {
+  const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  if (!remaining) {
+    clearInterval(sessionClock);
+    clearTimeout(timer);
+    sessionTime.textContent = "Сессия завершена. Чтобы продолжить, начни новую.";
+    restart.hidden = false;
+    choices.inert = true;
+    chatForm.inert = true;
+    return;
+  }
+  const minutes = Math.floor(remaining / 60);
+  const seconds = String(remaining % 60).padStart(2, "0");
+  sessionTime.textContent = "До конца сессии: " + minutes + ":" + seconds;
+}
+
+function startSession() {
+  clearInterval(sessionClock);
+  deadline = Date.now() + sessionDuration;
+  restart.hidden = true;
+  choices.inert = false;
+  chatForm.inert = false;
+  updateSession();
+  sessionClock = setInterval(updateSession, 250);
+}
+restart.onclick = () => {
+  startSession();
+  messages.replaceChildren();
+  step = "menu";
+  say(greetings[Math.floor(Math.random() * greetings.length)]);
+  showChoices(mainChoices);
+  byId("question").focus();
+};
+document.addEventListener("visibilitychange", updateSession);
+chat.addEventListener("submit", event => {
+  updateSession();
+  if (Date.now() >= deadline) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+startSession();
