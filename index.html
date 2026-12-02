@@ -6,7 +6,7 @@
 <title>McQueenBot — учебный чат по базам данных</title>
 <link rel="stylesheet" href="style.css">
 <script src="content.js" defer></script>
-<script src="app.js?v=idle-five-minutes" defer></script>
+<script src="app.js?v=age-idle-dialog" defer></script>
 </head>
 <body>
 <header><div class="brand"><span class="mark" aria-hidden="true">M</span><div><strong>McQueenBot</strong><small>Учебный чат по базам данных</small></div></div></header>
@@ -14,8 +14,20 @@
 <nav aria-label="Разделы"><button data-page="chat" aria-current="page">Чат</button><button data-page="lab">SQLite-практикум</button><button data-page="quiz">Итоговый тест</button></nav>
 <section id="chat" aria-label="Чат с McQueenBot">
 <div class="panel-title"><h1>Чат с McQueenBot</h1><p>Задай вопрос или выбери учебную тему ниже.</p></div>
+<form id="age-form" class="fields">
+<label>Сколько вам лет? <input id="chat-age" type="number" min="1" max="120" step="1" required inputmode="numeric" autocomplete="off"></label>
+<div class="actions"><button class="primary">Начать диалог</button></div>
+</form>
+<p id="age-status" role="status"></p>
 <div id="messages" role="log" aria-label="Диалог"></div><div id="choices" aria-label="Варианты ответа"></div>
 <form id="chat-form"><label class="sr" for="question">Вопрос McQueenBot</label><input id="question" placeholder="Например, что такое ODBC?" required maxlength="500"><button class="primary">Отправить</button></form>
+<div class="actions"><button id="end-dialog" type="button" hidden>Закончить диалог</button></div>
+<form id="dialog-mail" method="post" target="_blank" hidden>
+<p>Куда отправить переписку? Подтверди адрес кодом из письма.</p>
+<div class="actions"><label>Email <input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<input name="dialog" type="hidden"><button class="primary">Отправить диалог</button></div>
+<p id="dialog-mail-status" role="status"></p>
+</form>
 </section>
 <section id="lab" hidden>
 <div class="lab-hero"><h1>Практикум SQLite</h1><p>Подключи базу, посмотри её структуру и построй диаграмму по выбранному столбцу.</p></div>

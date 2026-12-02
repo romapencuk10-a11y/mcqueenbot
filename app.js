@@ -148,8 +148,7 @@ function go(next) {
   }
 }
 const greetings = ["👋 Привет! Я McQueenBot. Что разберём в базах данных?", "🗂️ Добрый день! Помогу подключить базу и показать её данные.", "🔌 Приветствую! Выбери раздел или задай вопрос о базах данных."];
-say(greetings[Math.floor(Math.random() * greetings.length)]);
-showChoices(mainChoices);
+
 document.querySelectorAll("[data-page]").forEach(button => button.onclick = () => setPage(button.dataset.page));
 
 const smallTalk = [
@@ -360,7 +359,7 @@ quiz.onsubmit = event => {
 };
 
 
-const sessionDuration = 5 * 60 * 1000;
+const sessionDuration = 3 * 60 * 1000;
 const chat = byId("chat");
 const chatForm = byId("chat-form");
 const sessionNotice = make("div");
@@ -384,15 +383,16 @@ sessionActions.style.display = "none";
 chatForm.before(sessionActions);
 let deadline;
 let sessionClock;
+let dialogActive = false;
 
 function updateSession() {
-  if (deadline === undefined) return;
+  if (!dialogActive || deadline === undefined) return;
   const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
   if (!remaining) {
     clearInterval(sessionClock);
     clearTimeout(timer);
     if (sessionActions.hidden) say("Вам чат актуален или нет?");
-    sessionTime.textContent = "Пять минут бездействия.";
+    sessionTime.textContent = "Три минуты бездействия.";
     sessionActions.hidden = false;
     sessionActions.style.display = "";
     choices.inert = true;
@@ -405,6 +405,7 @@ function updateSession() {
 }
 
 function recordActivity() {
+  if (!dialogActive) return false;
   if (deadline !== undefined && Date.now() >= deadline) {
     updateSession();
     return false;
@@ -431,15 +432,81 @@ continueChat.onclick = () => {
   if (step === "components") startTimer();
   byId("question").focus();
 };
-restart.onclick = () => {
-  resumeSession();
+restart.onclick = startDialog;
+
+const ageForm = byId("age-form");
+const endDialog = byId("end-dialog");
+const dialogMail = byId("dialog-mail");
+const mailStatus = byId("dialog-mail-status");
+const transcriptEndpoint = "";
+
+function setChatControls(available) {
+  choices.hidden = !available;
+  chatForm.hidden = !available;
+  chatForm.style.display = available ? "" : "none";
+  choices.style.display = available ? "" : "none";
+  endDialog.hidden = !available;
+}
+
+function startDialog() {
+  dialogActive = true;
+  continueChat.hidden = false;
   messages.replaceChildren();
   chatForm.reset();
+  dialogMail.reset();
+  dialogMail.hidden = true;
+  mailStatus.textContent = "";
   step = "menu";
+  setChatControls(true);
+  resumeSession();
   say(greetings[Math.floor(Math.random() * greetings.length)]);
   showChoices(mainChoices);
   byId("question").focus();
+}
+
+setChatControls(false);
+ageForm.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!ageForm.reportValidity()) return;
+  const allowed = byId("chat-age").valueAsNumber >= 18;
+  ageForm.reset();
+  if (!allowed) {
+    byId("age-status").textContent = "До свидания, вы слишком малы";
+    ageForm.hidden = true;
+    ageForm.style.display = "none";
+    return;
+  }
+  ageForm.hidden = true;
+  ageForm.style.display = "none";
+  startDialog();
+});
+
+endDialog.onclick = () => {
+  if (!dialogActive) return;
+  clearInterval(sessionClock);
+  clearTimeout(timer);
+  deadline = undefined;
+  dialogActive = false;
+  setChatControls(false);
+  sessionTime.textContent = "Диалог завершён.";
+  sessionActions.hidden = false;
+  sessionActions.style.display = "";
+  continueChat.hidden = true;
+  const lines = [...messages.querySelectorAll(".bubble")].map(bubble =>
+    (bubble.classList.contains("user") ? "Вы: " : "McQueenBot: ") + bubble.textContent.trim()
+  );
+  dialogMail.elements.namedItem("dialog").value = lines.join("\n\n");
+  dialogMail.hidden = false;
+  dialogMail.elements.namedItem("email").focus();
 };
+dialogMail.addEventListener("submit", event => {
+  if (!transcriptEndpoint) {
+    event.preventDefault();
+    mailStatus.textContent = "Отправка переписки пока не подключена.";
+    return;
+  }
+  dialogMail.action = transcriptEndpoint;
+});
 
 function trackChatActivity(event) {
   if (!recordActivity()) {
